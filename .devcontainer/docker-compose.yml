@@ -9,12 +9,12 @@ services:
       - ..:/workspaces:cached
     command: sleep infinity
   postgres:
-    image: postgres:15
+    image: postgres:18
     ports:
       - "5432:5432"
     env_file: ["../.env"]
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
       - ../database_setup.sql:/docker-entrypoint-initdb.d/database_setup.sql
       - ../database_setup_test.sql:/docker-entrypoint-initdb.d/database_setup_test.sql
     healthcheck:

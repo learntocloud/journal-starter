@@ -65,6 +65,32 @@ initialized database.
 Do not delete the volume as a troubleshooting shortcut; it contains your
 journal entries.
 
+### PostgreSQL 18 Reports an Old Database Layout
+
+A volume initialized by PostgreSQL 15 cannot be used directly by PostgreSQL 18.
+Rebuilding the devcontainer alone does not remove that volume.
+
+**Resetting the volume permanently deletes all journal entries and other data
+in it.** If you need the data, first use PostgreSQL 15 to dump it and then
+restore it into PostgreSQL 18; see the PostgreSQL
+[backup and restore documentation](https://www.postgresql.org/docs/18/backup-dump.html).
+
+To start over with an empty database, on your **host machine**:
+
+1. Run `docker ps -a` and identify this project's PostgreSQL container.
+2. Run the following command, replacing `YOUR_POSTGRES_CONTAINER` with its
+   name, and note the volume name next to `/var/lib/postgresql/data` or
+   `/var/lib/postgresql`:
+
+   ```bash
+   docker inspect --format '{{range .Mounts}}{{if eq .Type "volume"}}{{println .Name .Destination}}{{end}}{{end}}' YOUR_POSTGRES_CONTAINER
+   ```
+
+3. Remove that container with `docker rm -f YOUR_POSTGRES_CONTAINER`, then
+   remove only the identified volume with `docker volume rm YOUR_VOLUME_NAME`.
+4. In VS Code, run **Dev Containers: Rebuild and Reopen in Container**. The
+   initialization scripts will create fresh application and test databases.
+
 ## Database-Backed Tests Fail During Setup
 
 First check that `TEST_DATABASE_URL`:
